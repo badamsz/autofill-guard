@@ -1,7 +1,6 @@
 Windows Registry Editor Version 5.00
 
 ; Autofill Guard policy for Vivaldi (example values - edit before use)
-; UNTESTED: this registry location has not been verified for Vivaldi; confirm the values appear on its policy page before deploying
 [-HKEY_LOCAL_MACHINE\Software\Policies\Vivaldi\3rdparty\extensions\pfojbgpchchehdkfmjeblbbilmnaljoj\policy]
 
 [HKEY_LOCAL_MACHINE\Software\Policies\Vivaldi\3rdparty\extensions\pfojbgpchchehdkfmjeblbbilmnaljoj\policy]

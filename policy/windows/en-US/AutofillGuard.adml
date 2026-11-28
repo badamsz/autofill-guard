@@ -8,7 +8,7 @@
       <string id="SUPPORTED_AFG">Autofill Guard extension (pfojbgpchchehdkfmjeblbbilmnaljoj) on Chromium-based browsers</string>
       <string id="AutofillGuard_chrome">Google Chrome</string>
       <string id="AutofillGuard_edge">Microsoft Edge</string>
-      <string id="AutofillGuard_vivaldi">Vivaldi (untested on Windows)</string>
+      <string id="AutofillGuard_vivaldi">Vivaldi</string>
       <string id="MandatorySites">Sites where autofill is always blocked</string>
       <string id="MandatorySites_Explain">Sites/domains on which form autocomplete/autofill is always suppressed. Users cannot remove these. Format: example.com (domain and subdomains), =host.example.com (exact host), https://example.com (scheme-restricted).
 

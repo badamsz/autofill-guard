@@ -44,7 +44,7 @@ Templates in [`policy/`](policy) are generated from `extension/schema.json` (`np
 - **Linux:** `linux/*.json`, for each browser's managed policy directory.
 - **macOS:** `macos/*.mobileconfig`, one profile per browser.
 
-[`policy/README.md`](policy/README.md) lists every policy location and whether it's documented by the vendor, tested, or untested. Vivaldi is tested on macOS; its Windows and Linux locations are untested.
+[`policy/README.md`](policy/README.md) lists every policy location and whether it's documented by the vendor or tested. Vivaldi is tested on Windows, macOS and Linux.
 
 Where you can, layer the native `AutofillSettings` policy (Chrome, and Edge 154+) and Edge's `PasswordManagerBlocklist` on top. Only the extension covers single-field autocomplete.
 
