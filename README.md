@@ -51,11 +51,11 @@ Where you can, layer the native `AutofillSettings` policy (Chrome, and Edge 154+
 ## Deployment
 
 1. **Pilot:** open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, and select `extension/`.
-2. **Force-install (self-hosted):** each release publishes `autofill-guard-<v>.crx` and `updates.xml`. Host both at the URL set in the `CRX_BASE_URL` repository variable, then set:
+2. **Force-install from GitHub:** each release publishes a signed `autofill-guard-<v>.crx` and `updates.xml`. Point the browser at the latest release, and every new release rolls out automatically:
    ```
-   ExtensionInstallForcelist = pfojbgpchchehdkfmjeblbbilmnaljoj;<CRX_BASE_URL>/updates.xml
+   ExtensionInstallForcelist = pfojbgpchchehdkfmjeblbbilmnaljoj;https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml
    ```
-   This repository is private, so browsers can't download from its release pages. Copy the release assets to an internal web server, or another public location, and point `CRX_BASE_URL` there. On Windows, off-store force-installs only work on domain-joined or management-enrolled devices.
+   Ready-made `ExtensionSettings` policies for Chrome, Edge and Vivaldi (which also pin the toolbar icon) are in [`policy/install/`](policy/install), described in [`policy/README.md`](policy/README.md). On Windows and macOS, off-store force-installs only work on domain-joined or management-enrolled (MDM) devices. To host the files yourself instead, set the `CRX_BASE_URL` repository variable to your server's URL and copy each release's `.crx` and `updates.xml` there.
 3. **Store:** upload `autofill-guard-<v>-store.zip` (which has no `key`). The store assigns a new ID, so regenerate the templates with `python3 tools/gen_policy_templates.py <store-id>`.
 
 ## Development

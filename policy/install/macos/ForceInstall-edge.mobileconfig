@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>ExtensionSettings</key>
+			<dict>
+				<key>pfojbgpchchehdkfmjeblbbilmnaljoj</key>
+				<dict>
+					<key>installation_mode</key>
+					<string>force_installed</string>
+					<key>toolbar_state</key>
+					<string>force_shown</string>
+					<key>update_url</key>
+					<string>https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml</string>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Force-install Autofill Guard (Microsoft Edge)</string>
+			<key>PayloadIdentifier</key>
+			<string>autofillguard.install.edge</string>
+			<key>PayloadType</key>
+			<string>com.microsoft.Edge</string>
+			<key>PayloadUUID</key>
+			<string>3650813D-6EC5-511E-9470-AF2D6E07DB9E</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Force-installs Autofill Guard from https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml. Replaces any ExtensionSettings set by other profiles for Microsoft Edge; merge if you already use it.</string>
+	<key>PayloadDisplayName</key>
+	<string>Autofill Guard install (Microsoft Edge)</string>
+	<key>PayloadIdentifier</key>
+	<string>autofillguard.install.profile.edge</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>C6B4B713-15ED-50D1-A551-82C814BE868F</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

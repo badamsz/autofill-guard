@@ -1,0 +1,9 @@
+Windows Registry Editor Version 5.00
+
+; Force-install Autofill Guard in Google Chrome from GitHub releases (https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml)
+; WARNING: ExtensionSettings is a single value for ALL extensions. If you already set it,
+; merge this extension's entry into your existing JSON instead of importing this file.
+; Off-store force-installs only apply on domain-joined or management-enrolled devices.
+
+[HKEY_LOCAL_MACHINE\Software\Policies\Google\Chrome]
+"ExtensionSettings"="{\"pfojbgpchchehdkfmjeblbbilmnaljoj\":{\"installation_mode\":\"force_installed\",\"update_url\":\"https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml\",\"toolbar_pin\":\"force_pinned\"}}"

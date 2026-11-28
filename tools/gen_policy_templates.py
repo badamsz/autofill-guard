@@ -12,6 +12,7 @@ profiles. Output is deterministic so CI can check that committed templates are c
 import base64
 import hashlib
 import json
+import plistlib
 import os
 import re
 import sys
@@ -31,6 +32,9 @@ def id_from_manifest():
 
 EXT_ID = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != "-" else id_from_manifest()
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "policy")
+GITHUB_REPO = os.environ.get("AFG_GITHUB_REPO", "badamsz/autofill-guard")
+# "latest" always resolves to the newest release's updates.xml, so new releases roll out automatically.
+UPDATE_URL = f"https://github.com/{GITHUB_REPO}/releases/latest/download/updates.xml"
 if not re.fullmatch(r"[a-p]{32}", EXT_ID):
     sys.exit(f"Not a valid extension ID: {EXT_ID}")
 
@@ -40,12 +44,16 @@ BROWSERS = {
         "reg": r"Software\Policies\Google\Chrome",
         "mac_domain": "com.google.Chrome",
         "linux_dir": "/etc/opt/chrome/policies/managed",
+        "toolbar": {"toolbar_pin": "force_pinned"},
+        # Force-install from GitHub releases tested on Linux (installed as EXTERNAL_POLICY_DOWNLOAD).
+        "install_tested": {"linux"},
     },
     "edge": {
         "name": "Microsoft Edge",
         "reg": r"Software\Policies\Microsoft\Edge",
         "mac_domain": "com.microsoft.Edge",
         "linux_dir": "/etc/opt/edge/policies/managed",
+        "toolbar": {"toolbar_state": "force_shown"},
     },
     "vivaldi": {
         "name": "Vivaldi",
@@ -56,6 +64,8 @@ BROWSERS = {
         # these locations; the Windows key and Linux directory follow its naming but are untested.
         "tested": {"macos"},
         "untested": {"windows", "linux"},
+        "toolbar": {},
+        "install_untested": {"windows", "macos", "linux"},
     },
 }
 
@@ -256,6 +266,63 @@ def mobileconfig(browser):
                     f'<plist version="1.0">\n{body}\n</plist>\n')
 
 
+# ---------------------------------------------------------------- force-install from GitHub
+
+def install_settings(browser):
+    """ExtensionSettings value that force-installs the extension from GitHub releases."""
+    entry = {"installation_mode": "force_installed", "update_url": UPDATE_URL}
+    entry.update(BROWSERS[browser]["toolbar"])
+    return {EXT_ID: entry}
+
+
+def install_reg(browser):
+    info = BROWSERS[browser]
+    value = json.dumps(install_settings(browser), separators=(",", ":"))
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    lines = [
+        "Windows Registry Editor Version 5.00", "",
+        f"; Force-install Autofill Guard in {info['name']} from GitHub releases ({UPDATE_URL})",
+        "; WARNING: ExtensionSettings is a single value for ALL extensions. If you already set it,",
+        "; merge this extension's entry into your existing JSON instead of importing this file.",
+        "; Off-store force-installs only apply on domain-joined or management-enrolled devices.",
+    ]
+    if install_untested(browser, "windows"):
+        lines.append(f"; UNTESTED for {info['name']}: confirm on its policy page before deploying.")
+    lines += ["", f"[HKEY_LOCAL_MACHINE\\{info['reg']}]", f'"ExtensionSettings"="{escaped}"']
+    return "\n".join(lines) + "\n"
+
+
+def install_linux(browser):
+    return json.dumps({"ExtensionSettings": install_settings(browser)}, indent=2) + "\n"
+
+
+def install_mobileconfig(browser):
+    info = BROWSERS[browser]
+    payload = {
+        "PayloadType": info["mac_domain"],
+        "PayloadVersion": 1,
+        "PayloadIdentifier": f"autofillguard.install.{browser}",
+        "PayloadUUID": str(uuid.uuid5(uuid.NAMESPACE_URL, f"afg-install-inner-{browser}-{EXT_ID}")).upper(),
+        "PayloadDisplayName": f"Force-install Autofill Guard ({info['name']})",
+        "ExtensionSettings": install_settings(browser),
+    }
+    profile = {
+        "PayloadContent": [payload],
+        "PayloadDisplayName": f"Autofill Guard install ({info['name']})",
+        "PayloadDescription": f"Force-installs Autofill Guard from {UPDATE_URL}. Replaces any ExtensionSettings set by other profiles for {info['name']}; merge if you already use it.",
+        "PayloadIdentifier": f"autofillguard.install.profile.{browser}",
+        "PayloadType": "Configuration",
+        "PayloadUUID": str(uuid.uuid5(uuid.NAMESPACE_URL, f"afg-install-outer-{browser}-{EXT_ID}")).upper(),
+        "PayloadVersion": 1,
+        "PayloadScope": "System",
+    }
+    return plistlib.dumps(profile, sort_keys=True).decode()
+
+
+def install_untested(browser, platform):
+    return platform in BROWSERS[browser].get("install_untested", set())
+
+
 # ---------------------------------------------------------------- write
 
 win = ensure(os.path.join(OUT, "windows"))
@@ -265,6 +332,20 @@ for b in BROWSERS:
     write(os.path.join(win, f"example-{b}.reg"), reg(b))
     write(os.path.join(ensure(os.path.join(OUT, "linux")), f"autofill-guard-{b}.json"), linux(b))
     write(os.path.join(ensure(os.path.join(OUT, "macos")), f"AutofillGuard-{b}.mobileconfig"), mobileconfig(b))
+    inst = os.path.join(OUT, "install")
+    write(os.path.join(ensure(os.path.join(inst, "windows")), f"force-install-{b}.reg"), install_reg(b))
+    write(os.path.join(ensure(os.path.join(inst, "linux")), f"force-install-{b}.json"), install_linux(b))
+    write(os.path.join(ensure(os.path.join(inst, "macos")), f"ForceInstall-{b}.mobileconfig"), install_mobileconfig(b))
+
+
+def install_rows():
+    def st(b, platform):
+        if install_untested(b, platform):
+            return "untested"
+        return "tested" if platform in BROWSERS[b].get("install_tested", set()) else "documented"
+    return [f"| {info['name']} | `install/windows/force-install-{b}.reg` ({st(b, 'windows')}) | "
+            f"`install/macos/ForceInstall-{b}.mobileconfig` ({st(b, 'macos')}) | "
+            f"`install/linux/force-install-{b}.json` ({st(b, 'linux')}) |" for b, info in BROWSERS.items()]
 
 
 def overview():
@@ -292,6 +373,42 @@ Generated by `tools/gen_policy_templates.py` from `extension/schema.json` for ex
   and check that it appears on the browser's policy page (for example `vivaldi://policy`).
 
 The example `.reg`, JSON and `.mobileconfig` files carry sample values; replace them before use.
+
+## Force-install from GitHub releases
+
+`install/` holds policies that make the browser install Autofill Guard from this repository's GitHub
+releases and keep it updated. They point at:
+
+```
+{UPDATE_URL}
+```
+
+`latest` always resolves to the newest release, so every release rolls out automatically (browsers check
+for updates every few hours). Users can't disable or remove a force-installed extension.
+
+| Browser | Windows | macOS | Linux |
+|---|---|---|---|
+{chr(10).join(install_rows())}
+
+Each file sets the browser's `ExtensionSettings` policy to:
+
+```json
+{json.dumps(install_settings("chrome"), indent=2)}
+```
+
+(Edge uses `"toolbar_state": "force_shown"` to show the icon; Vivaldi's entry has no toolbar setting.)
+
+- **One value for all extensions.** `ExtensionSettings` covers every extension. If you already set it,
+  add this extension's entry to your existing value instead of deploying these files as they are.
+- **Group Policy / Intune:** use the browser vendor's own ADMX ("Extension management settings") and paste
+  the JSON above as one line. Alternatively, add
+  `{EXT_ID};{UPDATE_URL}` to "Configure the list of force-installed apps and extensions"
+  (`ExtensionInstallForcelist`), which merges with existing entries.
+- **Managed devices only.** On Windows and macOS, Chrome and Edge only force-install extensions from
+  outside their stores on devices that are domain-joined, enrolled in cloud management, or (macOS)
+  managed through MDM. A profile a user installs by hand isn't enough on macOS.
+- **Configure separately.** These files only install the extension; set its sites and options with the
+  templates above.
 """
 
 

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>ExtensionSettings</key>
+			<dict>
+				<key>pfojbgpchchehdkfmjeblbbilmnaljoj</key>
+				<dict>
+					<key>installation_mode</key>
+					<string>force_installed</string>
+					<key>update_url</key>
+					<string>https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml</string>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Force-install Autofill Guard (Vivaldi)</string>
+			<key>PayloadIdentifier</key>
+			<string>autofillguard.install.vivaldi</string>
+			<key>PayloadType</key>
+			<string>com.vivaldi.Vivaldi</string>
+			<key>PayloadUUID</key>
+			<string>F07A923F-58B0-5BCE-A9C7-79D9B5CA3634</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Force-installs Autofill Guard from https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml. Replaces any ExtensionSettings set by other profiles for Vivaldi; merge if you already use it.</string>
+	<key>PayloadDisplayName</key>
+	<string>Autofill Guard install (Vivaldi)</string>
+	<key>PayloadIdentifier</key>
+	<string>autofillguard.install.profile.vivaldi</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>82A1E68C-129D-5A8C-A538-B18B7D46D68B</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
