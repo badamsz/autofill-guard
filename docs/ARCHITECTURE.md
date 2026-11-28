@@ -4,13 +4,15 @@ Autofill Guard is a Manifest V3 extension for Chromium-based browsers (Chrome, E
 
 ## Goals and non-goals
 
-**Goals**
+### Goals
+
 - Block single-field autocomplete (previously typed values) per site. No native policy covers this.
 - Block Autofill profile data (addresses, contact info, cards) per site, and optionally the password manager.
 - Let administrators manage sites centrally with *mandatory* and *recommended* entries, while users can optionally add their own.
 - Never touch pages that aren't listed.
 
-**Non-goals**
+### Non-goals
+
 - Deleting data that is already saved. The extension prevents new saves and suggestions; it does not purge history.
 - Blocking third-party password managers or form-filler extensions. It adds only advisory hints for those.
 - Firefox. Its autofill model and extension APIs are different.
@@ -44,7 +46,7 @@ flowchart LR
 ```
 
 | File | Role |
-|---|---|
+| --- | --- |
 | `extension/src/rules.js` | Pure functions to parse site entries, match URLs, and convert entries to extension match patterns and content-settings patterns. Shared by every context. |
 | `extension/src/background.js` | Merges configuration, registers the content script, applies the autofill and password mechanisms, tracks the active tab, sets the badge, and answers the UI. |
 | `extension/src/content.js` | Runs only on listed sites and forces `autocomplete="off"` on forms and fields. |
@@ -68,12 +70,13 @@ Merge rules (`computeState()`):
 - Invalid entries are dropped and reported in the options page, so a typo in policy can't break the list.
 
 ### Site entry grammar
+
 `[http|https://][=|*.|.]host[:port][/path]`. A bare host matches that host and all its subdomains. A leading `=` means that exact host only. IP addresses, IPv6 literals and single-label hosts always match exactly. Ports and paths are stripped: match patterns can't express ports, and autofill decisions are effectively per origin anyway.
 
 Each rule is converted twice:
 
 | Rule | Content-script match pattern | Native content-settings pattern |
-|---|---|---|
+| --- | --- | --- |
 | `example.com` | `*://*.example.com/*` | `[*.]example.com` |
 | `=login.example.com` | `*://login.example.com/*` | `login.example.com` |
 | `https://example.com` | `https://*.example.com/*` | `https://[*.]example.com` |
@@ -81,6 +84,7 @@ Each rule is converted twice:
 ## Blocking mechanisms
 
 ### 1. Single-field autocomplete: content script
+
 Chromium ignores `autocomplete="off"` for Autofill profile data and passwords, but **honours it for single-field autocomplete**: values are neither suggested nor saved. The e2e canary test checks this against the real browser on every run. Unrecognised tokens such as `autocomplete="nope"` do *not* stop saving, so the extension always uses `off`.
 
 `content.js` is registered with `scripting.registerContentScripts` (`runAt: document_start`, `allFrames`, `matchOriginAsFallback`, `persistAcrossSessions`), only for listed sites. It:
@@ -93,10 +97,12 @@ Chromium ignores `autocomplete="off"` for Autofill profile data and passwords, b
 - Stores the page's original value in `data-afg-orig-autocomplete` for debugging. Changes are not reverted live; removing a site takes effect on the next page load.
 
 ### 2. Addresses, contact info, cards: native per-site setting, with fallback
+
 - **Preferred:** `chrome.privacy.services.autofillSettings`. It is the extension-API counterpart of the `AutofillSettings` enterprise policy: a list of `{urlPattern, blockedTypes}`. The extension sets `blockedTypes: ['all']` for every effective site. It is not yet documented, but it exists in Chrome 153 and later and is exercised by the e2e tests.
 - **Fallback:** when that API is missing or not controllable (for example, an admin set the `AutofillSettings` policy, which takes precedence), the extension switches `autofillAddressEnabled` and `autofillCreditCardEnabled` to `false` while a listed site is the active tab in the focused window, and calls `clear()` when it isn't. Calling `clear()` hands control back to the user's own setting, so the extension never has to store or restore it. The trade-off is that these switches are global for the profile while a listed site is in front.
 
 ### 3. Password manager (optional)
+
 `passwordSavingEnabled` is toggled the same way as the fallback above. Password fields also get `autocomplete="new-password"`, which stops Chromium filling saved credentials, plus ignore hints for 1Password, LastPass and Bitwarden. On Edge, the native `PasswordManagerBlocklist` policy is the stronger tool.
 
 ## Lifecycle and events
@@ -122,7 +128,7 @@ sequenceDiagram
 ## Message API (popup/options → background)
 
 | Message | Effect |
-|---|---|
+| --- | --- |
 | `getState {url?}` | Returns the merged state, the mechanism status, and which rule (if any) matches `url`. |
 | `addUserSite {entry}` | Validates and appends to `userSites`. Refused if `AllowUserSites` is false. |
 | `removeUserSite {key}` | Removes by canonical key. |
@@ -134,7 +140,7 @@ The background enforces every lock. The UI also disables locked controls, but th
 ## Permissions and privacy
 
 | Permission | Why |
-|---|---|
+| --- | --- |
 | `host_permissions: <all_urls>` | Sites are configured at runtime, so the extension can't declare them in advance. The permission is needed to register the content script on arbitrary listed hosts and to read tab URLs for the badge. The script itself only runs on listed sites. |
 | `scripting` | Dynamic content-script registration and injection into already-open tabs. |
 | `privacy` | Native per-site autofill setting and the fallback toggles. |
@@ -161,7 +167,7 @@ The extension makes no network requests, collects nothing, and never reads field
 ## Testing strategy
 
 | Layer | What it covers |
-|---|---|
+| --- | --- |
 | Unit (`tests/unit`) | The rule grammar, matching (including look-alike domains), and pattern conversion. |
 | E2E (`tests/e2e`) | A real Chromium with a real managed policy: merging, locks, native-setting values, attributes on dynamic, shadow-DOM and hostile pages, user and recommended site flows, and the password toggle. |
 | Ground truth | Forms are submitted, then Chromium's `Web Data` SQLite database is read to prove that a value from a blocked site was **not saved** and a control value was. |
@@ -174,4 +180,3 @@ The extension makes no network requests, collects nothing, and never reads field
 - Saving that happens before the first registration after a fresh install (about 3 seconds) is not guarded.
 - Pages that send form data via scripts without a form submission bypass Chromium's save logic entirely, so there is nothing to block.
 - The extension isn't enabled in Incognito/InPrivate unless the user allows it; no policy can force that.
-- Vivaldi: tested on macOS, where it reads policy from `com.vivaldi.Vivaldi.extensions.<id>` and exposes the native per-site autofill setting. Its Windows and Linux policy locations are untested (see `policy/README.md`).

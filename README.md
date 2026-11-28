@@ -5,7 +5,7 @@
 Prevent autofill on designated sites. Autofill Guard is a Manifest V3 extension for Chrome, Edge and other Chromium browsers. On the sites you list, it stops the browser from **saving or suggesting** form data, and it can be managed centrally by enterprise policy.
 
 | Blocks | How |
-|---|---|
+| --- | --- |
 | Single-field autocomplete (previously typed values) | Forces `autocomplete="off"` on every form and field on listed sites. No native policy covers this. |
 | Addresses, contact info, payment cards | Uses the browser's native per-site autofill setting where available, with a fallback for browsers without it. |
 | Password manager (optional) | Suppresses save prompts and discourages filling. |
@@ -17,7 +17,7 @@ Using the extension: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). How it works and 
 ## Policy
 
 | Key | Type | Default | Meaning |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `MandatorySites` | list | — | Always blocked; users can't remove these. |
 | `RecommendedSites` | list | — | Blocked by default; users can switch individual entries off. |
 | `AllowUserSites` | bool | `true` | Users may add their own sites. |
@@ -30,7 +30,7 @@ Using the extension: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). How it works and 
 Site entries:
 
 | Entry | Matches |
-|---|---|
+| --- | --- |
 | `example.com` | That domain and all its subdomains |
 | `=login.example.com` | That exact host only |
 | `https://example.com` | That scheme only |
@@ -52,9 +52,11 @@ Where you can, layer the native `AutofillSettings` policy (Chrome, and Edge 154+
 
 1. **Pilot:** open `chrome://extensions`, turn on Developer mode, choose **Load unpacked**, and select `extension/`.
 2. **Force-install from GitHub:** each release publishes a signed `autofill-guard-<v>.crx` and `updates.xml`. Point the browser at the latest release, and every new release rolls out automatically:
-   ```
+
+   ```text
    ExtensionInstallForcelist = pfojbgpchchehdkfmjeblbbilmnaljoj;https://github.com/badamsz/autofill-guard/releases/latest/download/updates.xml
    ```
+
    Ready-made `ExtensionSettings` policies for Chrome, Edge and Vivaldi (which also pin the toolbar icon) are in [`policy/install/`](policy/install), described in [`policy/README.md`](policy/README.md). On Windows and macOS, off-store force-installs only work on domain-joined or management-enrolled (MDM) devices. To host the files yourself instead, set the `CRX_BASE_URL` repository variable to your server's URL and copy each release's `.crx` and `updates.xml` there.
 3. **Store:** upload `autofill-guard-<v>-store.zip` (which has no `key`). The store assigns a new ID, so regenerate the templates with `python3 tools/gen_policy_templates.py <store-id>`.
 
@@ -78,10 +80,12 @@ The e2e suite runs a real Chromium with a real managed policy. It submits forms 
 ## Releasing
 
 One-time setup:
+
 - Secret `CRX_PRIVATE_KEY`: `gh secret set CRX_PRIVATE_KEY < key.pem`
 - Variable `CRX_BASE_URL`: `gh variable set CRX_BASE_URL --body https://<host>/autofill-guard`
 
 For each release:
+
 1. Bump `version` in `extension/manifest.json` and merge.
 2. `git tag v1.2.3 && git push origin v1.2.3`
 
@@ -92,6 +96,7 @@ To rotate the signing key: `npm run keygen`. This **changes the extension ID**; 
 ## Dependencies
 
 Renovate runs weekly (Monday mornings, Eastern):
+
 - GitHub Actions are pinned to digests and grouped into one PR.
 - Minor and patch updates to Actions and to the build tooling (`crx3`, `yazl`) automerge once CI passes.
 - Playwright updates are never automerged, because they change the Chromium version the tests and canary run against.
@@ -99,7 +104,7 @@ Renovate runs weekly (Monday mornings, Eastern):
 
 ## Layout
 
-```
+```text
 extension/   the extension (load this folder)
 policy/      generated policy templates (CI fails if stale)
 scripts/     build, keygen, lint

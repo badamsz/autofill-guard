@@ -11,7 +11,7 @@ Autofill Guard does not collect, store, sell or transmit any personal informatio
 ## What the extension accesses, and why
 
 | Information | How it is used | Leaves your device? |
-|---|---|---|
+| --- | --- | --- |
 | Address (URL) of the active tab | Compared locally against your protected-site list, to show the toolbar indicator and apply protection | No |
 | Form fields on protected sites | Each field's `autocomplete` attribute is set to `off` so the browser does not store or suggest entries. Field contents (what you type) are never read. | No |
 | Your protected-site list and settings | Stored in the browser's extension storage so your choices persist | Only through your browser's own sync, if you have it enabled (see below) |
@@ -37,7 +37,7 @@ If your organization manages Autofill Guard by policy, the protected-site list a
 ## Permissions
 
 | Permission | Purpose |
-|---|---|
+| --- | --- |
 | `storage` | Saves your site list and settings, and reads organization policy |
 | `scripting` | Runs the protection script on protected sites only |
 | `privacy` | Uses the browser's per-site autofill setting, and turns autofill and password saving off on protected sites |

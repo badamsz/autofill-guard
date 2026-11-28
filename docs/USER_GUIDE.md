@@ -9,7 +9,7 @@ This guide is for people using the extension. Administrators deploying it should
 On a protected site, Autofill Guard can block:
 
 | Data | Example | Blocked by default |
-|---|---|---|
+| --- | --- | --- |
 | Previously typed values | Search terms, account numbers, names typed into free-text boxes | Yes |
 | Addresses, contact info and payment cards | Your saved home address or credit card | Yes |
 | The browser's password manager | "Save password?" prompts and filled-in passwords | No |
@@ -55,7 +55,7 @@ You can only remove sites you added yourself. For sites added by your organizati
 Your organization can protect sites for you. The popup shows a **Managed** label when that's the case, and tells you why a site is protected:
 
 | Popup says | Meaning | What you can do |
-|---|---|---|
+| --- | --- | --- |
 | Blocked — required by your organization | Always protected | Nothing; it's locked |
 | Blocked — recommended by your organization | Protected by default | Click **Allow autofill on this site** to opt out, if your organization allows it |
 | Blocked — added by you | You protected it | **Unblock this site** |
@@ -80,7 +80,7 @@ You might also see **Also required** or **Covered by policy** on a site that you
 To add sites, type them in the box and click **Add**. You can add several at once, separated by commas or spaces:
 
 | Type | Protects |
-|---|---|
+| --- | --- |
 | `example.com` | example.com and every subdomain |
 | `=login.example.com` | Only that exact address |
 | `https://example.com` | Only the secure (https) version |
@@ -91,7 +91,7 @@ Anything after the address, such as a page path or a port number, is ignored.
 ### What to block on these sites
 
 | Setting | Default | What it does |
-|---|---|---|
+| --- | --- | --- |
 | Single-field autocomplete | On | Stops saving and suggesting things you've typed before |
 | Addresses, contact info and payment cards | On | Stops offering to fill or save your address and card details |
 | Password manager | Off | Also stops "Save password?" prompts and discourages password filling |
