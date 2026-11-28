@@ -12,7 +12,7 @@ Prevent autofill on designated sites. Autofill Guard is a Manifest V3 extension 
 
 Extension ID: **`pfojbgpchchehdkfmjeblbbilmnaljoj`**. It is fixed by the `key` in `extension/manifest.json`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works and why.
+Using the extension: [docs/USER_GUIDE.md](docs/USER_GUIDE.md). How it works and why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Policy
 
@@ -105,5 +105,5 @@ policy/      generated policy templates (CI fails if stale)
 scripts/     build, keygen, lint
 tools/       template generator, icon renderer
 tests/       unit/, e2e/, fixtures/
-docs/        ARCHITECTURE.md
+docs/        USER_GUIDE.md, ARCHITECTURE.md, PRIVACY.md
 ```
