@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>ExtensionSettings</key>
+			<dict>
+				<key>jbkofjdkbgcjgcbehbdpjpnifgcmifpa</key>
+				<dict>
+					<key>installation_mode</key>
+					<string>force_installed</string>
+					<key>toolbar_pin</key>
+					<string>force_pinned</string>
+					<key>update_url</key>
+					<string>https://clients2.google.com/service/update2/crx</string>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Force-install Autofill Guard (Google Chrome)</string>
+			<key>PayloadIdentifier</key>
+			<string>autofillguard.install.chrome</string>
+			<key>PayloadType</key>
+			<string>com.google.Chrome</string>
+			<key>PayloadUUID</key>
+			<string>016AF26D-F9B9-5297-8EB8-723903A809F4</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Force-installs Autofill Guard from https://clients2.google.com/service/update2/crx. Replaces any ExtensionSettings set by other profiles for Google Chrome; merge if you already use it.</string>
+	<key>PayloadDisplayName</key>
+	<string>Autofill Guard install (Google Chrome)</string>
+	<key>PayloadIdentifier</key>
+	<string>autofillguard.install.profile.chrome</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>1017FD5F-A750-5688-A5AE-7D97514CCE8F</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

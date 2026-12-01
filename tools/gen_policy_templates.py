@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Generate Autofill Guard policy templates.
 
-Usage:  python3 tools/gen_policy_templates.py [extension-id] [output-dir]
+Usage:  python3 tools/gen_policy_templates.py               # every channel below
+        python3 tools/gen_policy_templates.py <id> [dir]    # one custom ID (e.g. an Edge Add-ons copy)
 
-The extension ID defaults to the one derived from the "key" in extension/manifest.json.
-Pass an explicit ID when deploying a web-store build (stores assign their own ID).
+Each distribution channel has its own extension ID, so it gets its own set of templates:
+  - GitHub releases (self-signed CRX): ID from the "key" in extension/manifest.json  -> policy/
+  - Chrome Web Store: ID assigned by the store (AFG_CWS_ID)                         -> policy/chrome-web-store/
 
 Writes ADMX/ADML (Chrome + Edge), example .reg files, Linux JSON and macOS .mobileconfig
 profiles. Output is deterministic so CI can check that committed templates are current.
@@ -30,13 +32,49 @@ def id_from_manifest():
     return "".join(chr(ord("a") + int(c, 16)) for c in digest)
 
 
-EXT_ID = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != "-" else id_from_manifest()
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "policy")
+POLICY_ROOT = os.path.join(ROOT, "policy")
 GITHUB_REPO = os.environ.get("AFG_GITHUB_REPO", "badamsz/autofill-guard")
 # "latest" always resolves to the newest release's updates.xml, so new releases roll out automatically.
-UPDATE_URL = f"https://github.com/{GITHUB_REPO}/releases/latest/download/updates.xml"
-if not re.fullmatch(r"[a-p]{32}", EXT_ID):
-    sys.exit(f"Not a valid extension ID: {EXT_ID}")
+GITHUB_UPDATE_URL = f"https://github.com/{GITHUB_REPO}/releases/latest/download/updates.xml"
+CWS_ID = os.environ.get("AFG_CWS_ID", "jbkofjdkbgcjgcbehbdpjpnifgcmifpa")
+CWS_UPDATE_URL = "https://clients2.google.com/service/update2/crx"
+
+CHANNELS = [
+    {
+        "key": "github",
+        "id": None,  # filled from the manifest key below
+        "out": POLICY_ROOT,
+        "update_url": GITHUB_UPDATE_URL,
+        "title": "GitHub releases",
+        "admx": "AutofillGuard",
+        "prefix": "autofillguard",
+        "label": "",
+        "off_store": True,
+        # Force-install tested per browser/platform (the extension appeared as EXTERNAL_POLICY_DOWNLOAD).
+        "install_tested": {"chrome": {"linux"}, "vivaldi": {"windows", "macos", "linux"}},
+    },
+    {
+        "key": "chrome-web-store",
+        "id": CWS_ID,
+        "out": os.path.join(POLICY_ROOT, "chrome-web-store"),
+        "update_url": CWS_UPDATE_URL,
+        "title": "the Chrome Web Store",
+        "admx": "AutofillGuardCWS",
+        "prefix": "autofillguardcws",
+        "label": " (Chrome Web Store)",
+        "off_store": False,
+        "install_tested": {"chrome": {"linux"}},
+    },
+]
+
+if len(sys.argv) > 1 and sys.argv[1] != "-":
+    # Custom single ID (legacy usage): GitHub-style templates for that ID.
+    CHANNELS = [dict(CHANNELS[0], key="custom", id=sys.argv[1],
+                     out=sys.argv[2] if len(sys.argv) > 2 else POLICY_ROOT)]
+
+# Set per channel by the generation loop at the end; the template functions read these.
+CHANNEL = CHANNELS[0]
+EXT_ID = OUT = UPDATE_URL = None
 
 BROWSERS = {
     "chrome": {
@@ -45,8 +83,6 @@ BROWSERS = {
         "mac_domain": "com.google.Chrome",
         "linux_dir": "/etc/opt/chrome/policies/managed",
         "toolbar": {"toolbar_pin": "force_pinned"},
-        # Force-install from GitHub releases tested on Linux (installed as EXTERNAL_POLICY_DOWNLOAD).
-        "install_tested": {"linux"},
     },
     "edge": {
         "name": "Microsoft Edge",
@@ -64,7 +100,6 @@ BROWSERS = {
         # (vivaldi://policy shows the values as Mandatory/OK), including the force-install policies.
         "tested": {"windows", "macos", "linux"},
         "toolbar": {},
-        "install_tested": {"windows", "macos", "linux"},
     },
 }
 
@@ -138,7 +173,7 @@ def admx():
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
   <policyNamespaces>
-    <target prefix="autofillguard" namespace="AutofillGuard.Policies.{EXT_ID}"/>
+    <target prefix="{CHANNEL['prefix']}" namespace="AutofillGuard.Policies.{EXT_ID}"/>
   </policyNamespaces>
   <resources minRequiredRevision="1.0"/>
   <supportedOn>
@@ -159,7 +194,7 @@ def admx():
 
 def adml():
     strings = {
-        "AutofillGuard": "Autofill Guard extension",
+        "AutofillGuard": "Autofill Guard extension" + CHANNEL["label"],
         "SUPPORTED_AFG": f"Autofill Guard extension ({EXT_ID}) on Chromium-based browsers",
     }
     for b, info in BROWSERS.items():
@@ -274,10 +309,10 @@ def mobileconfig(browser):
                     f'<plist version="1.0">\n{body}\n</plist>\n')
 
 
-# ---------------------------------------------------------------- force-install from GitHub
+# ---------------------------------------------------------------- force-install
 
 def install_settings(browser):
-    """ExtensionSettings value that force-installs the extension from GitHub releases."""
+    """ExtensionSettings value that force-installs this channel's copy of the extension."""
     entry = {"installation_mode": "force_installed", "update_url": UPDATE_URL}
     entry.update(BROWSERS[browser]["toolbar"])
     return {EXT_ID: entry}
@@ -289,11 +324,12 @@ def install_reg(browser):
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     lines = [
         "Windows Registry Editor Version 5.00", "",
-        f"; Force-install Autofill Guard in {info['name']} from GitHub releases ({UPDATE_URL})",
+        f"; Force-install Autofill Guard in {info['name']} from {CHANNEL['title']} ({UPDATE_URL})",
         "; WARNING: ExtensionSettings is a single value for ALL extensions. If you already set it,",
         "; merge this extension's entry into your existing JSON instead of importing this file.",
-        "; Off-store force-installs only apply on domain-joined or management-enrolled devices.",
     ]
+    if CHANNEL["off_store"]:
+        lines.append("; Off-store force-installs only apply on domain-joined or management-enrolled devices.")
     if install_untested(browser, "windows"):
         lines.append(f"; UNTESTED for {info['name']}: confirm on its policy page before deploying.")
     lines += ["", f"[HKEY_LOCAL_MACHINE\\{info['reg']}]", f'"ExtensionSettings"="{escaped}"']
@@ -331,12 +367,23 @@ def install_untested(browser, platform):
     return platform in BROWSERS[browser].get("install_untested", set())
 
 
+def install_tested(browser, platform):
+    return platform in CHANNEL["install_tested"].get(browser, set())
+
+
 # ---------------------------------------------------------------- write
 
-win = ensure(os.path.join(OUT, "windows"))
-write(os.path.join(win, "AutofillGuard.admx"), admx())
-write(os.path.join(ensure(os.path.join(win, "en-US")), "AutofillGuard.adml"), adml())
-for b in BROWSERS:
+def write_channel():
+    win = ensure(os.path.join(OUT, "windows"))
+    write(os.path.join(win, f"{CHANNEL['admx']}.admx"), admx())
+    write(os.path.join(ensure(os.path.join(win, "en-US")), f"{CHANNEL['admx']}.adml"), adml())
+    for b in BROWSERS:
+        write_browser(b)
+    write(os.path.join(OUT, "README.md"), overview())
+
+
+def write_browser(b):
+    win = os.path.join(OUT, "windows")
     write(os.path.join(win, f"example-{b}.reg"), reg(b))
     write(os.path.join(ensure(os.path.join(OUT, "linux")), f"autofill-guard-{b}.json"), linux(b))
     write(os.path.join(ensure(os.path.join(OUT, "macos")), f"AutofillGuard-{b}.mobileconfig"), mobileconfig(b))
@@ -350,10 +397,68 @@ def install_rows():
     def st(b, platform):
         if install_untested(b, platform):
             return "untested"
-        return "tested" if platform in BROWSERS[b].get("install_tested", set()) else "documented"
+        return "tested" if install_tested(b, platform) else "documented"
     return [f"| {info['name']} | `install/windows/force-install-{b}.reg` ({st(b, 'windows')}) | "
             f"`install/macos/ForceInstall-{b}.mobileconfig` ({st(b, 'macos')}) | "
             f"`install/linux/force-install-{b}.json` ({st(b, 'linux')}) |" for b, info in BROWSERS.items()]
+
+
+CWS_LISTING = f"https://chromewebstore.google.com/detail/autofill-guard/{CWS_ID}"
+
+
+def channel_intro():
+    if CHANNEL["key"] == "github":
+        return (f"These templates are for the copy installed from GitHub releases. Templates for the Chrome Web\n"
+                f"Store copy (`{CWS_ID}`) are in [`chrome-web-store/`](chrome-web-store/). Deploy one copy per\n"
+                f"browser, not both: each has its own ID, so both would run.")
+    if CHANNEL["key"] == "chrome-web-store":
+        return (f"These templates are for the copy installed from the [Chrome Web Store]({CWS_LISTING}). Templates\n"
+                f"for the GitHub releases copy are in the [parent folder](../). Deploy one copy per browser, not\n"
+                f"both: each has its own ID, so both would run.")
+    return "These templates are for a custom extension ID."
+
+
+def install_intro():
+    if CHANNEL["off_store"]:
+        return f"""## Force-install from GitHub releases
+
+`install/` holds policies that make the browser install Autofill Guard from this repository's GitHub
+releases and keep it updated. They point at:
+
+```text
+{UPDATE_URL}
+```
+
+`latest` always resolves to the newest release, so every release rolls out automatically (browsers check
+for updates every few hours). Users can't disable or remove a force-installed extension."""
+    return f"""## Force-install from the Chrome Web Store
+
+`install/` holds policies that make the browser install Autofill Guard from the Chrome Web Store and keep
+it updated. They point at the store's update URL:
+
+```text
+{UPDATE_URL}
+```
+
+New versions reach browsers after they pass store review (browsers check for updates every few hours).
+Users can't disable or remove a force-installed extension."""
+
+
+def install_notes():
+    common = """- **Configure separately.** These files only install the extension; set its sites and options with the
+  templates above.
+"""
+    if CHANNEL["off_store"]:
+        return """- **Managed devices only.** On Windows and macOS, Chrome and Edge only force-install extensions from
+  outside their stores on devices that are domain-joined, enrolled in cloud management, or (macOS)
+  managed through MDM. A profile a user installs by hand isn't enough on macOS.
+""" + common
+    return """- **Works on unmanaged devices in Chrome and Vivaldi.** The extension comes from the store, so the
+  domain-join / MDM requirement for off-store extensions doesn't apply (Vivaldi's policy page names this
+  update URL as its webstore). Whether Edge allows it on unmanaged devices is untested.
+- **One listing for all three browsers.** Edge and Vivaldi install the same Chrome Web Store copy through
+  this policy, so one ID covers Chrome, Edge and Vivaldi.
+""" + common
 
 
 def overview():
@@ -363,13 +468,15 @@ def overview():
         return "tested" if platform in BROWSERS[b].get("tested", set()) else "documented"
     rows = []
     for b, info in BROWSERS.items():
-        rows.append(f"| {info['name']} | Windows | `HKLM\\{policy_key(b)}` | `windows/AutofillGuard.admx`, `windows/example-{b}.reg` | {status(b, 'windows')} |")
+        rows.append(f"| {info['name']} | Windows | `HKLM\\{policy_key(b)}` | `windows/{CHANNEL['admx']}.admx`, `windows/example-{b}.reg` | {status(b, 'windows')} |")
         rows.append(f"| {info['name']} | macOS | `{info['mac_domain']}.extensions.{EXT_ID}` | `macos/AutofillGuard-{b}.mobileconfig` | {status(b, 'macos')} |")
         rows.append(f"| {info['name']} | Linux | `{info['linux_dir']}/` | `linux/autofill-guard-{b}.json` | {status(b, 'linux')} |")
     return f"""# Policy templates
 
 Generated by `tools/gen_policy_templates.py` from `extension/schema.json` for extension ID
 `{EXT_ID}`. Don't edit by hand; CI fails if these files don't match the generator.
+
+{channel_intro()}
 
 | Browser | Platform | Policy location | Template | Status |
 | --- | --- | --- | --- | --- |
@@ -380,17 +487,7 @@ Generated by `tools/gen_policy_templates.py` from `extension/schema.json` for ex
 {UNTESTED_NOTE if any_untested() else ""}
 The example `.reg`, JSON and `.mobileconfig` files carry sample values; replace them before use.
 
-## Force-install from GitHub releases
-
-`install/` holds policies that make the browser install Autofill Guard from this repository's GitHub
-releases and keep it updated. They point at:
-
-```text
-{UPDATE_URL}
-```
-
-`latest` always resolves to the newest release, so every release rolls out automatically (browsers check
-for updates every few hours). Users can't disable or remove a force-installed extension.
+{install_intro()}
 
 | Browser | Windows | macOS | Linux |
 | --- | --- | --- | --- |
@@ -410,13 +507,13 @@ Each file sets the browser's `ExtensionSettings` policy to:
   the JSON above as one line. Alternatively, add
   `{EXT_ID};{UPDATE_URL}` to "Configure the list of force-installed apps and extensions"
   (`ExtensionInstallForcelist`), which merges with existing entries.
-- **Managed devices only.** On Windows and macOS, Chrome and Edge only force-install extensions from
-  outside their stores on devices that are domain-joined, enrolled in cloud management, or (macOS)
-  managed through MDM. A profile a user installs by hand isn't enough on macOS.
-- **Configure separately.** These files only install the extension; set its sites and options with the
-  templates above.
-"""
+{install_notes()}"""
 
 
-write(os.path.join(OUT, "README.md"), overview())
-print(f"Templates written to {os.path.relpath(OUT)} for extension {EXT_ID}")
+for CHANNEL in CHANNELS:
+    EXT_ID = CHANNEL["id"] or id_from_manifest()
+    if not re.fullmatch(r"[a-p]{32}", EXT_ID):
+        sys.exit(f"Not a valid extension ID: {EXT_ID}")
+    OUT, UPDATE_URL = CHANNEL["out"], CHANNEL["update_url"]
+    write_channel()
+    print(f"Templates written to {os.path.relpath(OUT)} for extension {EXT_ID} ({CHANNEL['key']})")

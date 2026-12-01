@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>ExtensionSettings</key>
+			<dict>
+				<key>jbkofjdkbgcjgcbehbdpjpnifgcmifpa</key>
+				<dict>
+					<key>installation_mode</key>
+					<string>force_installed</string>
+					<key>toolbar_state</key>
+					<string>force_shown</string>
+					<key>update_url</key>
+					<string>https://clients2.google.com/service/update2/crx</string>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Force-install Autofill Guard (Microsoft Edge)</string>
+			<key>PayloadIdentifier</key>
+			<string>autofillguard.install.edge</string>
+			<key>PayloadType</key>
+			<string>com.microsoft.Edge</string>
+			<key>PayloadUUID</key>
+			<string>30962A23-11D8-5D63-8816-0C0C557BF70A</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Force-installs Autofill Guard from https://clients2.google.com/service/update2/crx. Replaces any ExtensionSettings set by other profiles for Microsoft Edge; merge if you already use it.</string>
+	<key>PayloadDisplayName</key>
+	<string>Autofill Guard install (Microsoft Edge)</string>
+	<key>PayloadIdentifier</key>
+	<string>autofillguard.install.profile.edge</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D02AE8E7-0701-5958-B475-1E0F3F4B4CE6</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

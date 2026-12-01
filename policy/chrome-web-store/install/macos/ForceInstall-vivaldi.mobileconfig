@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>ExtensionSettings</key>
+			<dict>
+				<key>jbkofjdkbgcjgcbehbdpjpnifgcmifpa</key>
+				<dict>
+					<key>installation_mode</key>
+					<string>force_installed</string>
+					<key>update_url</key>
+					<string>https://clients2.google.com/service/update2/crx</string>
+				</dict>
+			</dict>
+			<key>PayloadDisplayName</key>
+			<string>Force-install Autofill Guard (Vivaldi)</string>
+			<key>PayloadIdentifier</key>
+			<string>autofillguard.install.vivaldi</string>
+			<key>PayloadType</key>
+			<string>com.vivaldi.Vivaldi</string>
+			<key>PayloadUUID</key>
+			<string>0889826F-9C91-5414-852F-5F383A53ED44</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Force-installs Autofill Guard from https://clients2.google.com/service/update2/crx. Replaces any ExtensionSettings set by other profiles for Vivaldi; merge if you already use it.</string>
+	<key>PayloadDisplayName</key>
+	<string>Autofill Guard install (Vivaldi)</string>
+	<key>PayloadIdentifier</key>
+	<string>autofillguard.install.profile.vivaldi</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D0FEF3EB-A7CD-55A9-9D90-679E247C92CA</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

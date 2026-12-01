@@ -21,7 +21,7 @@ Autofill Guard doesn't delete anything your browser has already saved. See [Remo
 ## Installing
 
 - **From your organization:** if your IT department manages Autofill Guard, it's installed for you and appears in the toolbar automatically. You can't remove it.
-- **From a store:** once published, install it from the Chrome Web Store (Chrome, Vivaldi and other Chromium browsers) or Microsoft Edge Add-ons.
+- **From the Chrome Web Store:** install [Autofill Guard](https://chromewebstore.google.com/detail/autofill-guard/jbkofjdkbgcjgcbehbdpjpnifgcmifpa) and click **Add to Chrome**. The same listing works in Edge and Vivaldi. In Edge, allow extensions from other stores when prompted.
 
 After installing, pin the extension so its icon stays visible: click the puzzle-piece icon in the toolbar, then the pin next to **Autofill Guard**.
 

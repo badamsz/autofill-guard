@@ -58,7 +58,8 @@ Where you can, layer the native `AutofillSettings` policy (Chrome, and Edge 154+
    ```
 
    Ready-made `ExtensionSettings` policies for Chrome, Edge and Vivaldi (which also pin the toolbar icon) are in [`policy/install/`](policy/install), described in [`policy/README.md`](policy/README.md). On Windows and macOS, off-store force-installs only work on domain-joined or management-enrolled (MDM) devices. To host the files yourself instead, set the `CRX_BASE_URL` repository variable to your server's URL and copy each release's `.crx` and `updates.xml` there.
-3. **Store:** upload `autofill-guard-<v>-store.zip` (which has no `key`). The store assigns a new ID, so regenerate the templates with `python3 tools/gen_policy_templates.py <store-id>`.
+3. **Force-install from the Chrome Web Store:** the [store listing](https://chromewebstore.google.com/detail/autofill-guard/jbkofjdkbgcjgcbehbdpjpnifgcmifpa) has its own ID, `jbkofjdkbgcjgcbehbdpjpnifgcmifpa`. Its install and configuration templates are in [`policy/chrome-web-store/`](policy/chrome-web-store). Store installs also work on unmanaged devices in Chrome and Vivaldi, and the same listing serves Edge. Pick one channel per browser: the GitHub and store copies have different IDs, so deploying both installs the extension twice.
+4. **Publishing to a store:** upload `autofill-guard-<v>-store.zip` (which has no `key`). Store IDs are set in `tools/gen_policy_templates.py` (`AFG_CWS_ID`); run `npm run templates` after changing one.
 
 ## Development
 
